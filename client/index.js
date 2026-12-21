@@ -12,54 +12,54 @@ app.set("view engine", "hbs");
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: false }));
 
-app.get("/", (req, res) => {
-	client.getAll(null, (err, data) => {
-		if (!err) {
-			res.render("customers", {
-				results: data.customers
-			});
-		}
-	});
+app.get("/", async (req, res, next) => {
+	try {
+		const customers = await client.getAll();
+		res.render("customers", {
+			results: customers
+		});
+	} catch (err) {
+		next(err);
+	}
 });
 
-app.post("/save", (req, res) => {
-	let newCustomer = {
-		name: req.body.name,
-		age: req.body.age,
-		address: req.body.address
-	};
-
-	client.insert(newCustomer, (err, data) => {
-		if (err) throw err;
-
+app.post("/save", async (req, res, next) => {
+	try {
+		const data = await client.insert(
+			req.body.name,
+			Number(req.body.age),
+			req.body.address
+		);
 		console.log("Customer created successfully", data);
 		res.redirect("/");
-	});
+	} catch (err) {
+		next(err);
+	}
 });
 
-app.post("/update", (req, res) => {
-	const updateCustomer = {
-		id: req.body.id,
-		name: req.body.name,
-		age: req.body.age,
-		address: req.body.address
-	};
-
-	client.update(updateCustomer, (err, data) => {
-		if (err) throw err;
-
+app.post("/update", async (req, res, next) => {
+	try {
+		const data = await client.update(
+			req.body.id,
+			req.body.name,
+			Number(req.body.age),
+			req.body.address
+		);
 		console.log("Customer updated successfully", data);
 		res.redirect("/");
-	});
+	} catch (err) {
+		next(err);
+	}
 });
 
-app.post("/remove", (req, res) => {
-	client.remove({ id: req.body.customer_id }, (err, _) => {
-		if (err) throw err;
-
+app.post("/remove", async (req, res, next) => {
+	try {
+		await client.remove(req.body.customer_id);
 		console.log("Customer removed successfully");
 		res.redirect("/");
-	});
+	} catch (err) {
+		next(err);
+	}
 });
 
 const PORT = process.env.PORT || 3000;

@@ -1,0 +1,8 @@
+{
+  "name": "customer-service",
+  "version": "1.0.0",
+  "main": "server.js",
+  "dependencies": {
+    "uuid": "^7.0.2"
+  }
+}
